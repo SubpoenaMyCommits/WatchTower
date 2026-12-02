@@ -1,0 +1,606 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		EE0000000000000000000001 /* WatchTowerApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD0000000000000000000001 /* WatchTowerApp.swift */; };
+		EE0000000000000000000002 /* AppState.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD0000000000000000000002 /* AppState.swift */; };
+		EE0000000000000000000003 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD0000000000000000000003 /* ContentView.swift */; };
+		EE0000000000000000000004 /* Database.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD0000000000000000000004 /* Database.swift */; };
+		EE0000000000000000000005 /* DatabaseMigrations.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD0000000000000000000005 /* DatabaseMigrations.swift */; };
+		EE0000000000000000000006 /* BackupManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD0000000000000000000006 /* BackupManager.swift */; };
+		EE0000000000000000000007 /* Record.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD0000000000000000000007 /* Record.swift */; };
+		EE0000000000000000000008 /* Repository.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD0000000000000000000008 /* Repository.swift */; };
+		EE0000000000000000000009 /* AppRelease.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD0000000000000000000009 /* AppRelease.swift */; };
+		EE000000000000000000000A /* ProtocolGate.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD000000000000000000000A /* ProtocolGate.swift */; };
+		EE000000000000000000000B /* AuditEntry.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD000000000000000000000B /* AuditEntry.swift */; };
+		EE000000000000000000000C /* Evidence.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD000000000000000000000C /* Evidence.swift */; };
+		EE000000000000000000000D /* GitHubService.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD000000000000000000000D /* GitHubService.swift */; };
+		EE000000000000000000000E /* ExportService.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD000000000000000000000E /* ExportService.swift */; };
+		EE000000000000000000000F /* ReportService.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD000000000000000000000F /* ReportService.swift */; };
+		EE0000000000000000000010 /* BLACKOUTPalette.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD0000000000000000000010 /* BLACKOUTPalette.swift */; };
+		EE0000000000000000000011 /* RecordListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD0000000000000000000011 /* RecordListView.swift */; };
+		EE0000000000000000000012 /* CommandCenterView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD0000000000000000000012 /* CommandCenterView.swift */; };
+		EE0000000000000000000013 /* ReleaseRadarView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD0000000000000000000013 /* ReleaseRadarView.swift */; };
+		EE0000000000000000000014 /* ReleaseGateView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD0000000000000000000014 /* ReleaseGateView.swift */; };
+		EE0000000000000000000015 /* RepositoryRegistryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD0000000000000000000015 /* RepositoryRegistryView.swift */; };
+		EE0000000000000000000016 /* CommitIntelligenceView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD0000000000000000000016 /* CommitIntelligenceView.swift */; };
+		EE0000000000000000000017 /* BugIntelligenceView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD0000000000000000000017 /* BugIntelligenceView.swift */; };
+		EE0000000000000000000018 /* FeatureRadarView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD0000000000000000000018 /* FeatureRadarView.swift */; };
+		EE0000000000000000000019 /* RegressionLabView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD0000000000000000000019 /* RegressionLabView.swift */; };
+		EE000000000000000000001A /* HardwareMatrixView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD000000000000000000001A /* HardwareMatrixView.swift */; };
+		EE000000000000000000001B /* ProtocolIntelligenceView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD000000000000000000001B /* ProtocolIntelligenceView.swift */; };
+		EE000000000000000000001C /* EngineeringBacklogView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD000000000000000000001C /* EngineeringBacklogView.swift */; };
+		EE000000000000000000001D /* TestLibraryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD000000000000000000001D /* TestLibraryView.swift */; };
+		EE000000000000000000001E /* SecurityCenterView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD000000000000000000001E /* SecurityCenterView.swift */; };
+		EE000000000000000000001F /* EvidenceVaultView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD000000000000000000001F /* EvidenceVaultView.swift */; };
+		EE0000000000000000000020 /* AuditHistoryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD0000000000000000000020 /* AuditHistoryView.swift */; };
+		EE0000000000000000000022 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = DD0000000000000000000022 /* Assets.xcassets */; };
+		EE0000000000000000000023 /* WatchTowerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD0000000000000000000023 /* WatchTowerTests.swift */; };
+		EE0000000000000000000024 /* DatabaseTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD0000000000000000000024 /* DatabaseTests.swift */; };
+		EE0000000000000000000025 /* XCTest.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = DD0000000000000000000025 /* XCTest.framework */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		CCCCCCCCCCCCCCCCCCCCCCC9 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = AAAAAAAAAAAAAAAAAAAAAAAA /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = BBBBBBBBBBBBBBBBBBBBBBBA;
+			remoteInfo = WatchTower;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		BBBBBBBBBBBBBBBBBBBBBBB5 /* WatchTower.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "NOTORYX WATCHTOWER.app"; sourceTree = BUILT_PRODUCTS_DIR; };
+		CCCCCCCCCCCCCCCCCCCCCCC4 /* WatchTowerTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = WatchTowerTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		DD0000000000000000000001 /* WatchTowerApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchTowerApp.swift; sourceTree = "<group>"; };
+		DD0000000000000000000002 /* AppState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppState.swift; sourceTree = "<group>"; };
+		DD0000000000000000000003 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
+		DD0000000000000000000004 /* Database.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Database.swift; sourceTree = "<group>"; };
+		DD0000000000000000000005 /* DatabaseMigrations.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DatabaseMigrations.swift; sourceTree = "<group>"; };
+		DD0000000000000000000006 /* BackupManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackupManager.swift; sourceTree = "<group>"; };
+		DD0000000000000000000007 /* Record.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Record.swift; sourceTree = "<group>"; };
+		DD0000000000000000000008 /* Repository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Repository.swift; sourceTree = "<group>"; };
+		DD0000000000000000000009 /* AppRelease.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppRelease.swift; sourceTree = "<group>"; };
+		DD000000000000000000000A /* ProtocolGate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProtocolGate.swift; sourceTree = "<group>"; };
+		DD000000000000000000000B /* AuditEntry.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuditEntry.swift; sourceTree = "<group>"; };
+		DD000000000000000000000C /* Evidence.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Evidence.swift; sourceTree = "<group>"; };
+		DD000000000000000000000D /* GitHubService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GitHubService.swift; sourceTree = "<group>"; };
+		DD000000000000000000000E /* ExportService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExportService.swift; sourceTree = "<group>"; };
+		DD000000000000000000000F /* ReportService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReportService.swift; sourceTree = "<group>"; };
+		DD0000000000000000000010 /* BLACKOUTPalette.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BLACKOUTPalette.swift; sourceTree = "<group>"; };
+		DD0000000000000000000011 /* RecordListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecordListView.swift; sourceTree = "<group>"; };
+		DD0000000000000000000012 /* CommandCenterView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommandCenterView.swift; sourceTree = "<group>"; };
+		DD0000000000000000000013 /* ReleaseRadarView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReleaseRadarView.swift; sourceTree = "<group>"; };
+		DD0000000000000000000014 /* ReleaseGateView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReleaseGateView.swift; sourceTree = "<group>"; };
+		DD0000000000000000000015 /* RepositoryRegistryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RepositoryRegistryView.swift; sourceTree = "<group>"; };
+		DD0000000000000000000016 /* CommitIntelligenceView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommitIntelligenceView.swift; sourceTree = "<group>"; };
+		DD0000000000000000000017 /* BugIntelligenceView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BugIntelligenceView.swift; sourceTree = "<group>"; };
+		DD0000000000000000000018 /* FeatureRadarView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FeatureRadarView.swift; sourceTree = "<group>"; };
+		DD0000000000000000000019 /* RegressionLabView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RegressionLabView.swift; sourceTree = "<group>"; };
+		DD000000000000000000001A /* HardwareMatrixView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HardwareMatrixView.swift; sourceTree = "<group>"; };
+		DD000000000000000000001B /* ProtocolIntelligenceView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProtocolIntelligenceView.swift; sourceTree = "<group>"; };
+		DD000000000000000000001C /* EngineeringBacklogView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EngineeringBacklogView.swift; sourceTree = "<group>"; };
+		DD000000000000000000001D /* TestLibraryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TestLibraryView.swift; sourceTree = "<group>"; };
+		DD000000000000000000001E /* SecurityCenterView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SecurityCenterView.swift; sourceTree = "<group>"; };
+		DD000000000000000000001F /* EvidenceVaultView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EvidenceVaultView.swift; sourceTree = "<group>"; };
+		DD0000000000000000000020 /* AuditHistoryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuditHistoryView.swift; sourceTree = "<group>"; };
+		DD0000000000000000000021 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		DD0000000000000000000022 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		DD0000000000000000000023 /* WatchTowerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchTowerTests.swift; sourceTree = "<group>"; };
+		DD0000000000000000000024 /* DatabaseTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DatabaseTests.swift; sourceTree = "<group>"; };
+		DD0000000000000000000025 /* XCTest.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = XCTest.framework; path = Library/Frameworks/XCTest.framework; sourceTree = DEVELOPER_DIR; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		BBBBBBBBBBBBBBBBBBBBBBB3 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		CCCCCCCCCCCCCCCCCCCCCCC3 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				EE0000000000000000000025 /* XCTest.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		AAAAAAAAAAAAAAAAAAAAAAAB /* Root */ = {
+			isa = PBXGroup;
+			children = (
+				FF0000000000000000000001 /* WatchTower */,
+				FF0000000000000000000008 /* WatchTowerTests */,
+				AAAAAAAAAAAAAAAAAAAAAAAC /* Products */,
+				DD0000000000000000000025 /* XCTest.framework */,
+			);
+			sourceTree = "<group>";
+		};
+		AAAAAAAAAAAAAAAAAAAAAAAC /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				BBBBBBBBBBBBBBBBBBBBBBB5 /* WatchTower.app */,
+				CCCCCCCCCCCCCCCCCCCCCCC4 /* WatchTowerTests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		FF0000000000000000000001 /* WatchTower */ = {
+			isa = PBXGroup;
+			children = (
+				FF0000000000000000000002 /* App */,
+				DD0000000000000000000003 /* ContentView.swift */,
+				DD0000000000000000000022 /* Assets.xcassets */,
+				FF0000000000000000000003 /* Database */,
+				FF0000000000000000000004 /* Models */,
+				FF0000000000000000000005 /* Services */,
+				FF0000000000000000000006 /* Views */,
+			);
+			path = WatchTower;
+			sourceTree = "<group>";
+		};
+		FF0000000000000000000002 /* App */ = {
+			isa = PBXGroup;
+			children = (
+				DD0000000000000000000001 /* WatchTowerApp.swift */,
+				DD0000000000000000000002 /* AppState.swift */,
+				DD0000000000000000000021 /* Info.plist */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+		FF0000000000000000000003 /* Database */ = {
+			isa = PBXGroup;
+			children = (
+				DD0000000000000000000004 /* Database.swift */,
+				DD0000000000000000000005 /* DatabaseMigrations.swift */,
+				DD0000000000000000000006 /* BackupManager.swift */,
+			);
+			path = Database;
+			sourceTree = "<group>";
+		};
+		FF0000000000000000000004 /* Models */ = {
+			isa = PBXGroup;
+			children = (
+				DD0000000000000000000007 /* Record.swift */,
+				DD0000000000000000000008 /* Repository.swift */,
+				DD0000000000000000000009 /* AppRelease.swift */,
+				DD000000000000000000000A /* ProtocolGate.swift */,
+				DD000000000000000000000B /* AuditEntry.swift */,
+				DD000000000000000000000C /* Evidence.swift */,
+			);
+			path = Models;
+			sourceTree = "<group>";
+		};
+		FF0000000000000000000005 /* Services */ = {
+			isa = PBXGroup;
+			children = (
+				DD000000000000000000000D /* GitHubService.swift */,
+				DD000000000000000000000E /* ExportService.swift */,
+				DD000000000000000000000F /* ReportService.swift */,
+			);
+			path = Services;
+			sourceTree = "<group>";
+		};
+		FF0000000000000000000006 /* Views */ = {
+			isa = PBXGroup;
+			children = (
+				FF0000000000000000000007 /* Shared */,
+				DD0000000000000000000012 /* CommandCenterView.swift */,
+				DD0000000000000000000013 /* ReleaseRadarView.swift */,
+				DD0000000000000000000014 /* ReleaseGateView.swift */,
+				DD0000000000000000000015 /* RepositoryRegistryView.swift */,
+				DD0000000000000000000016 /* CommitIntelligenceView.swift */,
+				DD0000000000000000000017 /* BugIntelligenceView.swift */,
+				DD0000000000000000000018 /* FeatureRadarView.swift */,
+				DD0000000000000000000019 /* RegressionLabView.swift */,
+				DD000000000000000000001A /* HardwareMatrixView.swift */,
+				DD000000000000000000001B /* ProtocolIntelligenceView.swift */,
+				DD000000000000000000001C /* EngineeringBacklogView.swift */,
+				DD000000000000000000001D /* TestLibraryView.swift */,
+				DD000000000000000000001E /* SecurityCenterView.swift */,
+				DD000000000000000000001F /* EvidenceVaultView.swift */,
+				DD0000000000000000000020 /* AuditHistoryView.swift */,
+			);
+			path = Views;
+			sourceTree = "<group>";
+		};
+		FF0000000000000000000007 /* Shared */ = {
+			isa = PBXGroup;
+			children = (
+				DD0000000000000000000010 /* BLACKOUTPalette.swift */,
+				DD0000000000000000000011 /* RecordListView.swift */,
+			);
+			path = Shared;
+			sourceTree = "<group>";
+		};
+		FF0000000000000000000008 /* WatchTowerTests */ = {
+			isa = PBXGroup;
+			children = (
+				DD0000000000000000000023 /* WatchTowerTests.swift */,
+				DD0000000000000000000024 /* DatabaseTests.swift */,
+			);
+			path = WatchTowerTests;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		BBBBBBBBBBBBBBBBBBBBBBBA /* WatchTower */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = BBBBBBBBBBBBBBBBBBBBBBB8 /* Build configuration list for PBXNativeTarget "WatchTower" */;
+			buildPhases = (
+				BBBBBBBBBBBBBBBBBBBBBBB2 /* Sources */,
+				BBBBBBBBBBBBBBBBBBBBBBB3 /* Frameworks */,
+				BBBBBBBBBBBBBBBBBBBBBBB4 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = WatchTower;
+			productName = "NOTORYX WATCHTOWER";
+			productReference = BBBBBBBBBBBBBBBBBBBBBBB5 /* WatchTower.app */;
+			productType = "com.apple.product-type.application";
+		};
+		CCCCCCCCCCCCCCCCCCCCCCCA /* WatchTowerTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = CCCCCCCCCCCCCCCCCCCCCCC7 /* Build configuration list for PBXNativeTarget "WatchTowerTests" */;
+			buildPhases = (
+				CCCCCCCCCCCCCCCCCCCCCCC2 /* Sources */,
+				CCCCCCCCCCCCCCCCCCCCCCC3 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				CCCCCCCCCCCCCCCCCCCCCCC8 /* PBXTargetDependency */,
+			);
+			name = WatchTowerTests;
+			productName = WatchTowerTests;
+			productReference = CCCCCCCCCCCCCCCCCCCCCCC4 /* WatchTowerTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		AAAAAAAAAAAAAAAAAAAAAAAA /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 1540;
+				LastUpgradeCheck = 1540;
+				TargetAttributes = {
+					BBBBBBBBBBBBBBBBBBBBBBBA = {
+						CreatedOnToolsVersion = 15.4;
+					};
+					CCCCCCCCCCCCCCCCCCCCCCCA = {
+						CreatedOnToolsVersion = 15.4;
+						TestTargetID = BBBBBBBBBBBBBBBBBBBBBBBA;
+					};
+				};
+			};
+			buildConfigurationList = AAAAAAAAAAAAAAAAAAAAAAAF /* Build configuration list for PBXProject "WatchTower" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = AAAAAAAAAAAAAAAAAAAAAAAB;
+			productRefGroup = AAAAAAAAAAAAAAAAAAAAAAAC /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				BBBBBBBBBBBBBBBBBBBBBBBA /* WatchTower */,
+				CCCCCCCCCCCCCCCCCCCCCCCA /* WatchTowerTests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		BBBBBBBBBBBBBBBBBBBBBBB4 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				EE0000000000000000000022 /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		BBBBBBBBBBBBBBBBBBBBBBB2 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				EE0000000000000000000001 /* WatchTowerApp.swift in Sources */,
+				EE0000000000000000000002 /* AppState.swift in Sources */,
+				EE0000000000000000000003 /* ContentView.swift in Sources */,
+				EE0000000000000000000004 /* Database.swift in Sources */,
+				EE0000000000000000000005 /* DatabaseMigrations.swift in Sources */,
+				EE0000000000000000000006 /* BackupManager.swift in Sources */,
+				EE0000000000000000000007 /* Record.swift in Sources */,
+				EE0000000000000000000008 /* Repository.swift in Sources */,
+				EE0000000000000000000009 /* AppRelease.swift in Sources */,
+				EE000000000000000000000A /* ProtocolGate.swift in Sources */,
+				EE000000000000000000000B /* AuditEntry.swift in Sources */,
+				EE000000000000000000000C /* Evidence.swift in Sources */,
+				EE000000000000000000000D /* GitHubService.swift in Sources */,
+				EE000000000000000000000E /* ExportService.swift in Sources */,
+				EE000000000000000000000F /* ReportService.swift in Sources */,
+				EE0000000000000000000010 /* BLACKOUTPalette.swift in Sources */,
+				EE0000000000000000000011 /* RecordListView.swift in Sources */,
+				EE0000000000000000000012 /* CommandCenterView.swift in Sources */,
+				EE0000000000000000000013 /* ReleaseRadarView.swift in Sources */,
+				EE0000000000000000000014 /* ReleaseGateView.swift in Sources */,
+				EE0000000000000000000015 /* RepositoryRegistryView.swift in Sources */,
+				EE0000000000000000000016 /* CommitIntelligenceView.swift in Sources */,
+				EE0000000000000000000017 /* BugIntelligenceView.swift in Sources */,
+				EE0000000000000000000018 /* FeatureRadarView.swift in Sources */,
+				EE0000000000000000000019 /* RegressionLabView.swift in Sources */,
+				EE000000000000000000001A /* HardwareMatrixView.swift in Sources */,
+				EE000000000000000000001B /* ProtocolIntelligenceView.swift in Sources */,
+				EE000000000000000000001C /* EngineeringBacklogView.swift in Sources */,
+				EE000000000000000000001D /* TestLibraryView.swift in Sources */,
+				EE000000000000000000001E /* SecurityCenterView.swift in Sources */,
+				EE000000000000000000001F /* EvidenceVaultView.swift in Sources */,
+				EE0000000000000000000020 /* AuditHistoryView.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		CCCCCCCCCCCCCCCCCCCCCCC2 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				EE0000000000000000000023 /* WatchTowerTests.swift in Sources */,
+				EE0000000000000000000024 /* DatabaseTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		CCCCCCCCCCCCCCCCCCCCCCC8 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = BBBBBBBBBBBBBBBBBBBBBBBA /* WatchTower */;
+			targetProxy = CCCCCCCCCCCCCCCCCCCCCCC9 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		AAAAAAAAAAAAAAAAAAAAAAAD /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_CYCLE = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"DEBUG=1",
+					"$(inherited)",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MACOSX_DEPLOYMENT_TARGET = 13.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = macosx;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		AAAAAAAAAAAAAAAAAAAAAAAE /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MACOSX_DEPLOYMENT_TARGET = 13.0;
+				MTL_FAST_MATH = YES;
+				SDKROOT = macosx;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+			};
+			name = Release;
+		};
+		BBBBBBBBBBBBBBBBBBBBBBB6 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ARCHS = x86_64;
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = "";
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Manual;
+				COMBINE_HIDPI_IMAGES = YES;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = "";
+				ENABLE_HARDENED_RUNTIME = NO;
+				INFOPLIST_FILE = "WatchTower/App/Info.plist";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 13.0;
+				MARKETING_VERSION = 0.5.0;
+				OTHER_LDFLAGS = "-lsqlite3";
+				PRODUCT_BUNDLE_IDENTIFIER = com.notoryx.watchtower;
+				PRODUCT_NAME = "NOTORYX WATCHTOWER";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		BBBBBBBBBBBBBBBBBBBBBBB7 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ARCHS = x86_64;
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = "";
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Manual;
+				COMBINE_HIDPI_IMAGES = YES;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = "";
+				ENABLE_HARDENED_RUNTIME = NO;
+				INFOPLIST_FILE = "WatchTower/App/Info.plist";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 13.0;
+				MARKETING_VERSION = 0.5.0;
+				OTHER_LDFLAGS = "-lsqlite3";
+				PRODUCT_BUNDLE_IDENTIFIER = com.notoryx.watchtower;
+				PRODUCT_NAME = "NOTORYX WATCHTOWER";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		CCCCCCCCCCCCCCCCCCCCCCC5 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ARCHS = x86_64;
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Manual;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = "";
+				MACOSX_DEPLOYMENT_TARGET = 13.0;
+				MARKETING_VERSION = 1.0;
+				OTHER_LDFLAGS = "-lsqlite3";
+				PRODUCT_BUNDLE_IDENTIFIER = com.notoryx.watchtower.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_VERSION = 5.0;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/NOTORYX WATCHTOWER.app/Contents/MacOS/NOTORYX WATCHTOWER";
+			};
+			name = Debug;
+		};
+		CCCCCCCCCCCCCCCCCCCCCCC6 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ARCHS = x86_64;
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Manual;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = "";
+				MACOSX_DEPLOYMENT_TARGET = 13.0;
+				MARKETING_VERSION = 1.0;
+				OTHER_LDFLAGS = "-lsqlite3";
+				PRODUCT_BUNDLE_IDENTIFIER = com.notoryx.watchtower.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_VERSION = 5.0;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/NOTORYX WATCHTOWER.app/Contents/MacOS/NOTORYX WATCHTOWER";
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		AAAAAAAAAAAAAAAAAAAAAAAF /* Build configuration list for PBXProject "WatchTower" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				AAAAAAAAAAAAAAAAAAAAAAAD /* Debug */,
+				AAAAAAAAAAAAAAAAAAAAAAAE /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		BBBBBBBBBBBBBBBBBBBBBBB8 /* Build configuration list for PBXNativeTarget "WatchTower" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				BBBBBBBBBBBBBBBBBBBBBBB6 /* Debug */,
+				BBBBBBBBBBBBBBBBBBBBBBB7 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		CCCCCCCCCCCCCCCCCCCCCCC7 /* Build configuration list for PBXNativeTarget "WatchTowerTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				CCCCCCCCCCCCCCCCCCCCCCC5 /* Debug */,
+				CCCCCCCCCCCCCCCCCCCCCCC6 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+
+	};
+	rootObject = AAAAAAAAAAAAAAAAAAAAAAAA /* Project object */;
+}
