@@ -43,4 +43,4 @@ Switch between **MeshCore** and **Meshtastic** using the picker at the bottom of
 
 ---
 
-Releases published to [SubpoenaMyCommits/WatchTower-releases](https://github.com/SubpoenaMyCommits/WatchTower-releases).
+Releases published to [Notoryx/WatchTower-releases](https://gitlab.com/Notoryx/WatchTower-releases).
