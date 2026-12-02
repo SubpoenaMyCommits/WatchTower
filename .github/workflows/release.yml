@@ -25,19 +25,22 @@ jobs:
       - name: Upload to GitLab releases
         env:
           RELEASES_TOKEN: ${{ secrets.RELEASES_TOKEN }}
+          DISPATCH_VERSION: ${{ github.event.inputs.version }}
         run: |
           DMG=$(ls dist/*.dmg | head -1)
           FILENAME=$(basename "$DMG")
-          VERSION="${GITHUB_REF_NAME}"
+          VERSION="${DISPATCH_VERSION:-$GITHUB_REF_NAME}"
 
-          UPLOAD=$(curl --fail -s --request POST \
+          UPLOAD=$(curl --fail --show-error --request POST \
             --header "PRIVATE-TOKEN: $RELEASES_TOKEN" \
             --form "file=@$DMG" \
             "https://gitlab.com/api/v4/projects/Notoryx%2FWatchTower-releases/uploads")
+          echo "Upload response: $UPLOAD"
 
           FILE_URL=$(echo "$UPLOAD" | python3 -c "import sys,json; print(json.load(sys.stdin)['full_path'])")
+          echo "File URL: $FILE_URL"
 
-          curl --fail -s --request POST \
+          curl --fail --show-error --request POST \
             --header "PRIVATE-TOKEN: $RELEASES_TOKEN" \
             --header "Content-Type: application/json" \
             --data "{
