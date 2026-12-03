@@ -37,8 +37,8 @@ jobs:
             "https://gitlab.com/api/v4/projects/Notoryx%2FWatchTower-releases/uploads")
           echo "Upload response: $UPLOAD"
 
-          FILE_URL=$(echo "$UPLOAD" | python3 -c "import sys,json; print(json.load(sys.stdin)['url'])")
-          FULL_URL="https://gitlab.com/Notoryx/WatchTower-releases${FILE_URL}"
+          FILE_URL=$(echo "$UPLOAD" | python3 -c "import sys,json; print(json.load(sys.stdin)['full_path'])")
+          FULL_URL="https://gitlab.com${FILE_URL}"
           echo "Asset URL: $FULL_URL"
 
           # Create tag in WatchTower-releases (ignore error if already exists)
