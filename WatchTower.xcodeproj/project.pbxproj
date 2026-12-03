@@ -43,6 +43,12 @@
 		EE0000000000000000000023 /* WatchTowerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD0000000000000000000023 /* WatchTowerTests.swift */; };
 		EE0000000000000000000024 /* DatabaseTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD0000000000000000000024 /* DatabaseTests.swift */; };
 		EE0000000000000000000025 /* XCTest.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = DD0000000000000000000025 /* XCTest.framework */; };
+		EE0000000000000000000031 /* AppCommit.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD0000000000000000000031 /* AppCommit.swift */; };
+		EE0000000000000000000032 /* GitLabService.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD0000000000000000000032 /* GitLabService.swift */; };
+		EE0000000000000000000033 /* KeychainService.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD0000000000000000000033 /* KeychainService.swift */; };
+		EE0000000000000000000034 /* RepositoryService.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD0000000000000000000034 /* RepositoryService.swift */; };
+		EE0000000000000000000035 /* ReleaseNotifier.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD0000000000000000000035 /* ReleaseNotifier.swift */; };
+		EE0000000000000000000036 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD0000000000000000000036 /* SettingsView.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -95,6 +101,12 @@
 		DD0000000000000000000023 /* WatchTowerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchTowerTests.swift; sourceTree = "<group>"; };
 		DD0000000000000000000024 /* DatabaseTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DatabaseTests.swift; sourceTree = "<group>"; };
 		DD0000000000000000000025 /* XCTest.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = XCTest.framework; path = Library/Frameworks/XCTest.framework; sourceTree = DEVELOPER_DIR; };
+		DD0000000000000000000031 /* AppCommit.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppCommit.swift; sourceTree = "<group>"; };
+		DD0000000000000000000032 /* GitLabService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GitLabService.swift; sourceTree = "<group>"; };
+		DD0000000000000000000033 /* KeychainService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeychainService.swift; sourceTree = "<group>"; };
+		DD0000000000000000000034 /* RepositoryService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RepositoryService.swift; sourceTree = "<group>"; };
+		DD0000000000000000000035 /* ReleaseNotifier.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReleaseNotifier.swift; sourceTree = "<group>"; };
+		DD0000000000000000000036 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -178,6 +190,7 @@
 				DD000000000000000000000A /* ProtocolGate.swift */,
 				DD000000000000000000000B /* AuditEntry.swift */,
 				DD000000000000000000000C /* Evidence.swift */,
+				DD0000000000000000000031 /* AppCommit.swift */,
 			);
 			path = Models;
 			sourceTree = "<group>";
@@ -188,6 +201,10 @@
 				DD000000000000000000000D /* GitHubService.swift */,
 				DD000000000000000000000E /* ExportService.swift */,
 				DD000000000000000000000F /* ReportService.swift */,
+				DD0000000000000000000032 /* GitLabService.swift */,
+				DD0000000000000000000033 /* KeychainService.swift */,
+				DD0000000000000000000034 /* RepositoryService.swift */,
+				DD0000000000000000000035 /* ReleaseNotifier.swift */,
 			);
 			path = Services;
 			sourceTree = "<group>";
@@ -211,6 +228,7 @@
 				DD000000000000000000001E /* SecurityCenterView.swift */,
 				DD000000000000000000001F /* EvidenceVaultView.swift */,
 				DD0000000000000000000020 /* AuditHistoryView.swift */,
+				DD0000000000000000000036 /* SettingsView.swift */,
 			);
 			path = Views;
 			sourceTree = "<group>";
@@ -356,6 +374,12 @@
 				EE000000000000000000001E /* SecurityCenterView.swift in Sources */,
 				EE000000000000000000001F /* EvidenceVaultView.swift in Sources */,
 				EE0000000000000000000020 /* AuditHistoryView.swift in Sources */,
+				EE0000000000000000000031 /* AppCommit.swift in Sources */,
+				EE0000000000000000000032 /* GitLabService.swift in Sources */,
+				EE0000000000000000000033 /* KeychainService.swift in Sources */,
+				EE0000000000000000000034 /* RepositoryService.swift in Sources */,
+				EE0000000000000000000035 /* ReleaseNotifier.swift in Sources */,
+				EE0000000000000000000036 /* SettingsView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -485,7 +509,7 @@
 				CODE_SIGN_IDENTITY = "-";
 				CODE_SIGN_STYLE = Manual;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				DEVELOPMENT_TEAM = "";
 				ENABLE_HARDENED_RUNTIME = NO;
 				INFOPLIST_FILE = "WatchTower/App/Info.plist";
@@ -494,7 +518,7 @@
 					"@executable_path/../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 13.0;
-				MARKETING_VERSION = 0.5.0;
+				MARKETING_VERSION = 0.6.0;
 				OTHER_LDFLAGS = "-lsqlite3";
 				PRODUCT_BUNDLE_IDENTIFIER = com.notoryx.watchtower;
 				PRODUCT_NAME = "NOTORYX WATCHTOWER";
@@ -513,7 +537,7 @@
 				CODE_SIGN_IDENTITY = "-";
 				CODE_SIGN_STYLE = Manual;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				DEVELOPMENT_TEAM = "";
 				ENABLE_HARDENED_RUNTIME = NO;
 				INFOPLIST_FILE = "WatchTower/App/Info.plist";
@@ -522,7 +546,7 @@
 					"@executable_path/../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 13.0;
-				MARKETING_VERSION = 0.5.0;
+				MARKETING_VERSION = 0.6.0;
 				OTHER_LDFLAGS = "-lsqlite3";
 				PRODUCT_BUNDLE_IDENTIFIER = com.notoryx.watchtower;
 				PRODUCT_NAME = "NOTORYX WATCHTOWER";

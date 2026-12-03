@@ -23,10 +23,50 @@ final class AppState: ObservableObject {
     @Published var auditLog:     [AuditEntry]  = []
     @Published var backups:      [Backup]      = []
 
+    @Published var commits:      [AppCommit]   = []
+
     @Published var isFetchingReleases = false
     @Published var fetchError: String?
+    @Published var lastSyncDate: Date? = UserDefaults.standard.object(forKey: "watchtower.lastSync") as? Date
+    @Published var hasGitLabToken = false
+
+    // MARK: - Preferences (persisted)
+    @Published var autoRefreshEnabled: Bool = UserDefaults.standard.object(forKey: "watchtower.autoRefresh") as? Bool ?? true {
+        didSet {
+            UserDefaults.standard.set(autoRefreshEnabled, forKey: "watchtower.autoRefresh")
+            startAutoRefresh()
+        }
+    }
+    @Published var autoRefreshMinutes: Int = UserDefaults.standard.object(forKey: "watchtower.autoRefreshMinutes") as? Int ?? 30 {
+        didSet {
+            UserDefaults.standard.set(autoRefreshMinutes, forKey: "watchtower.autoRefreshMinutes")
+            startAutoRefresh()
+        }
+    }
+    @Published var notificationsEnabled: Bool = UserDefaults.standard.object(forKey: "watchtower.notifications") as? Bool ?? true {
+        didSet {
+            UserDefaults.standard.set(notificationsEnabled, forKey: "watchtower.notifications")
+            if notificationsEnabled { ReleaseNotifier.requestPermission() }
+        }
+    }
 
     private let db = Database.shared
+    private var didStart = false
+    private var refreshTask: Task<Void, Never>?
+    private var activeFetches = 0 {
+        didSet { isFetchingReleases = activeFetches > 0 }
+    }
+
+    // MARK: - Launch
+
+    func start() {
+        guard !didStart else { return }
+        didStart = true
+        loadAll()
+        hasGitLabToken = KeychainService.loadGitLabToken() != nil
+        if notificationsEnabled { ReleaseNotifier.requestPermission() }
+        startAutoRefresh()
+    }
 
     // MARK: - Load
 
@@ -34,6 +74,7 @@ final class AppState: ObservableObject {
         records      = loadRecords()
         repositories = loadRepositories()
         releases     = loadReleases()
+        commits      = loadCommits()
         gates        = loadGates()
         auditLog     = loadAuditLog()
         backups      = BackupManager.shared.allBackups()
@@ -85,6 +126,7 @@ final class AppState: ObservableObject {
             }
         }
 
+        let previous = records.first { $0.id == r.id }
         let now = Date()
         db.exec(
             """
@@ -101,11 +143,20 @@ final class AppState: ObservableObject {
                 .int(r.id)
             ]
         )
+        if let previous {
+            if previous.status != r.status {
+                auditInsert(recordID: r.id, action: .statusChanged, old: previous.status.label, new: r.status.label)
+            }
+            if previous.isVerified != r.isVerified {
+                auditInsert(recordID: r.id, action: r.isVerified ? .verifiedSet : .verifiedCleared, old: nil, new: r.title)
+            }
+        }
         loadAll()
     }
 
-    func deleteRecord(id: Int64) {
-        db.exec("DELETE FROM records WHERE id = ?", bindings: [.int(id)])
+    func deleteRecord(_ record: Record) {
+        db.exec("DELETE FROM records WHERE id = ?", bindings: [.int(record.id)])
+        auditInsert(recordID: record.id, action: .deleted, old: record.title, new: nil)
         loadAll()
     }
 
@@ -118,24 +169,42 @@ final class AppState: ObservableObject {
         ).compactMap(mapRepository)
     }
 
-    func addRepository(owner: String, repo: String, description: String) throws {
-        let owner = owner.trimmingCharacters(in: .whitespaces)
-        let repo  = repo.trimmingCharacters(in: .whitespaces)
+    // Every repository in both workspaces, for background refreshes.
+    private func loadEveryRepository() -> [Repository] {
+        db.query("SELECT * FROM repositories ORDER BY owner, repo").compactMap(mapRepository)
+    }
+
+    @discardableResult
+    func addRepository(host: RepositoryHost, owner: String, repo: String, description: String) throws -> Repository {
+        let slashes = CharacterSet(charactersIn: "/").union(.whitespacesAndNewlines)
+        let owner = owner.trimmingCharacters(in: slashes)
+        let repo  = repo.trimmingCharacters(in: slashes)
         guard !owner.isEmpty, !repo.isEmpty else { throw RepositoryError.emptyName }
 
         // Duplicate check
         let existing = db.query(
-            "SELECT id FROM repositories WHERE owner = ? AND repo = ?",
-            bindings: [.text(owner), .text(repo)]
+            "SELECT id FROM repositories WHERE host = ? AND owner = ? AND repo = ?",
+            bindings: [.text(host.rawValue), .text(owner), .text(repo)]
         )
         guard existing.isEmpty else { throw RepositoryError.duplicate("\(owner)/\(repo)") }
 
-        db.insert(
-            "INSERT INTO repositories (owner, repo, workspace, description, added_at) VALUES (?,?,?,?,?)",
-            bindings: [.text(owner), .text(repo), .text(workspace.rawValue), .text(description), .int(Date().unixTimestamp)]
+        let now = Date()
+        let id = db.insert(
+            "INSERT INTO repositories (host, owner, repo, workspace, description, added_at) VALUES (?,?,?,?,?,?)",
+            bindings: [
+                .text(host.rawValue), .text(owner), .text(repo),
+                .text(workspace.rawValue), .text(description), .int(now.unixTimestamp)
+            ]
         )
         auditInsert(recordID: nil, action: .repositoryAdded, old: nil, new: "\(owner)/\(repo)")
         loadAll()
+
+        let added = Repository(
+            id: id, host: host, owner: owner, repo: repo, workspace: workspace,
+            description: description, addedAt: now, lastFetchedAt: nil
+        )
+        fetchReleasesForRepository(added)
+        return added
     }
 
     func removeRepository(_ repo: Repository) {
@@ -152,7 +221,7 @@ final class AppState: ObservableObject {
             FROM releases r
             JOIN repositories rep ON rep.id = r.repo_id
             WHERE rep.workspace = ?
-            ORDER BY r.fetched_at DESC, r.published_at DESC
+            ORDER BY r.published_at DESC, r.id DESC
             """,
             bindings: [.text(workspace.rawValue)]
         )
@@ -176,43 +245,191 @@ final class AppState: ObservableObject {
         }
     }
 
+    // MARK: - Commits
+
+    func loadCommits() -> [AppCommit] {
+        let rows = db.query("""
+            SELECT c.*, rep.owner, rep.repo
+            FROM commits c
+            JOIN repositories rep ON rep.id = c.repo_id
+            WHERE rep.workspace = ?
+            ORDER BY c.committed_at DESC, c.id DESC
+            LIMIT 500
+            """,
+            bindings: [.text(workspace.rawValue)]
+        )
+        return rows.compactMap { row -> AppCommit? in
+            guard let id     = row["id"]?.int64,
+                  let repoID = row["repo_id"]?.int64,
+                  let sha    = row["sha"]?.string else { return nil }
+            var commit = AppCommit(
+                id: id, repoID: repoID, sha: sha,
+                message:     row["message"]?.string      ?? "",
+                author:      row["author"]?.string       ?? "",
+                committedAt: row["committed_at"]?.string ?? "",
+                htmlURL:     row["html_url"]?.string     ?? ""
+            )
+            commit.repoFullName = "\(row["owner"]?.string ?? "")/\(row["repo"]?.string ?? "")"
+            return commit
+        }
+    }
+
+    // MARK: - Refresh from GitHub and GitLab
+
     func fetchReleasesForRepository(_ repository: Repository) {
-        Task {
-            await MainActor.run { isFetchingReleases = true; fetchError = nil }
+        Task { await refresh([repository], silent: false) }
+    }
+
+    func refreshAll() {
+        Task { await refresh(loadEveryRepository(), silent: false) }
+    }
+
+    // A silent refresh is the background one: it reports new releases but not errors.
+    private func refresh(_ repos: [Repository], silent: Bool) async {
+        guard !repos.isEmpty else { return }
+        activeFetches += 1
+        if !silent { fetchError = nil }
+
+        let token = KeychainService.loadGitLabToken()
+        var errors: [String] = []
+        var notices: [NewReleaseNotice] = []
+
+        for repo in repos {
             do {
-                let fetched = try await GitHubService.shared.fetchReleases(
-                    owner: repository.owner,
-                    repo: repository.repo
-                )
-                let now = Date().unixTimestamp
-                for rel in fetched {
-                    db.exec(
-                        """
-                        INSERT OR REPLACE INTO releases
-                          (repo_id, tag_name, name, body, published_at, html_url, is_prerelease, fetched_at)
-                        VALUES (?,?,?,?,?,?,?,?)
-                        """,
-                        bindings: [
-                            .int(repository.id),
-                            .text(rel.tagName),
-                            .text(rel.name ?? ""),
-                            .text(rel.body ?? ""),
-                            .text(rel.publishedAt ?? ""),
-                            .text(rel.htmlUrl),
-                            .bool(rel.prerelease),
-                            .int(now)
-                        ]
-                    )
-                }
-                auditInsert(recordID: nil, action: .releaseFetched, old: nil, new: "\(repository.fullName): \(fetched.count) releases")
-                await MainActor.run { loadAll(); isFetchingReleases = false }
+                let fetched = try await RepositoryService.fetchReleases(for: repo, gitLabToken: token)
+                let newTags = storeReleases(fetched, for: repo)
+                notices += newTags.map { NewReleaseNotice(repo: repo.fullName, tag: $0) }
             } catch {
-                await MainActor.run {
-                    fetchError = error.localizedDescription
-                    isFetchingReleases = false
-                }
+                errors.append(error.localizedDescription)
+                continue
+            }
+            do {
+                let fetched = try await RepositoryService.fetchCommits(for: repo, gitLabToken: token)
+                storeCommits(fetched, for: repo)
+            } catch {
+                // Release pages often live in projects with no code, so a missing history is not an error.
+            }
+            db.exec(
+                "UPDATE repositories SET last_fetched_at = ? WHERE id = ?",
+                bindings: [.int(Date().unixTimestamp), .int(repo.id)]
+            )
+        }
+
+        for notice in notices {
+            auditInsert(recordID: nil, action: .newRelease, old: nil, new: "\(notice.repo) \(notice.tag)")
+        }
+        if !silent {
+            let label = repos.count == 1 ? repos[0].fullName : "\(repos.count) repositories"
+            auditInsert(recordID: nil, action: .releaseFetched, old: nil, new: label)
+            if !errors.isEmpty {
+                fetchError = errors.prefix(3).joined(separator: "\n")
             }
         }
+        if !notices.isEmpty && notificationsEnabled {
+            ReleaseNotifier.notify(notices)
+        }
+        if errors.count < repos.count {
+            lastSyncDate = Date()
+            UserDefaults.standard.set(lastSyncDate, forKey: "watchtower.lastSync")
+        }
+
+        loadAll()
+        activeFetches -= 1
+    }
+
+    // Returns the tags that were not known before. A first fetch only sets the baseline.
+    private func storeReleases(_ fetched: [RemoteRelease], for repo: Repository) -> [String] {
+        let known = Set(
+            db.query("SELECT tag_name FROM releases WHERE repo_id = ?", bindings: [.int(repo.id)])
+                .compactMap { $0["tag_name"]?.string }
+        )
+        let fetchedBefore = db.query(
+            "SELECT last_fetched_at FROM repositories WHERE id = ?", bindings: [.int(repo.id)]
+        ).first?["last_fetched_at"]?.int64 != nil
+
+        let now = Date().unixTimestamp
+        for rel in fetched {
+            db.exec(
+                """
+                INSERT INTO releases
+                  (repo_id, tag_name, name, body, published_at, html_url, is_prerelease, fetched_at)
+                VALUES (?,?,?,?,?,?,?,?)
+                ON CONFLICT(repo_id, tag_name) DO UPDATE SET
+                  name = excluded.name, body = excluded.body, published_at = excluded.published_at,
+                  html_url = excluded.html_url, is_prerelease = excluded.is_prerelease,
+                  fetched_at = excluded.fetched_at
+                """,
+                bindings: [
+                    .int(repo.id), .text(rel.tagName), .text(rel.name), .text(rel.body),
+                    .text(rel.publishedAt), .text(rel.htmlURL), .bool(rel.isPrerelease), .int(now)
+                ]
+            )
+        }
+        guard fetchedBefore else { return [] }
+        return fetched.map(\.tagName).filter { !known.contains($0) }
+    }
+
+    private func storeCommits(_ fetched: [RemoteCommit], for repo: Repository) {
+        let now = Date().unixTimestamp
+        for commit in fetched {
+            db.exec(
+                """
+                INSERT INTO commits (repo_id, sha, message, author, committed_at, html_url, fetched_at)
+                VALUES (?,?,?,?,?,?,?)
+                ON CONFLICT(repo_id, sha) DO UPDATE SET fetched_at = excluded.fetched_at
+                """,
+                bindings: [
+                    .int(repo.id), .text(commit.sha), .text(commit.message), .text(commit.author),
+                    .text(commit.committedAt), .text(commit.htmlURL), .int(now)
+                ]
+            )
+        }
+        db.exec(
+            """
+            DELETE FROM commits WHERE repo_id = ? AND id NOT IN
+              (SELECT id FROM commits WHERE repo_id = ? ORDER BY committed_at DESC, id DESC LIMIT 200)
+            """,
+            bindings: [.int(repo.id), .int(repo.id)]
+        )
+    }
+
+    // MARK: - Automatic refresh
+
+    private var isSyncStale: Bool {
+        guard let last = lastSyncDate else { return true }
+        return Date().timeIntervalSince(last) >= TimeInterval(autoRefreshMinutes * 60)
+    }
+
+    func startAutoRefresh() {
+        refreshTask?.cancel()
+        refreshTask = nil
+        guard didStart, autoRefreshEnabled else { return }
+
+        let minutes = max(5, autoRefreshMinutes)
+        refreshTask = Task { [weak self] in
+            if let self, self.isSyncStale {
+                await self.refresh(self.loadEveryRepository(), silent: true)
+            }
+            while !Task.isCancelled {
+                try? await Task.sleep(nanoseconds: UInt64(minutes) * 60 * 1_000_000_000)
+                guard !Task.isCancelled, let self else { return }
+                await self.refresh(self.loadEveryRepository(), silent: true)
+            }
+        }
+    }
+
+    // MARK: - GitLab token
+
+    func setGitLabToken(_ token: String) -> Bool {
+        let trimmed = token.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty, KeychainService.saveGitLabToken(trimmed) else { return false }
+        hasGitLabToken = true
+        return true
+    }
+
+    func clearGitLabToken() {
+        KeychainService.deleteGitLabToken()
+        hasGitLabToken = false
     }
 
     // MARK: - Protocol gates
@@ -296,9 +513,12 @@ final class AppState: ObservableObject {
               let ws    = row["workspace"]?.string.flatMap(Workspace.init(rawValue:)),
               let at    = row["added_at"]?.int64 else { return nil }
         return Repository(
-            id: id, owner: owner, repo: repo, workspace: ws,
+            id: id,
+            host: row["host"]?.string.flatMap(RepositoryHost.init(rawValue:)) ?? .github,
+            owner: owner, repo: repo, workspace: ws,
             description: row["description"]?.string ?? "",
-            addedAt: Date(unix: at)
+            addedAt: Date(unix: at),
+            lastFetchedAt: row["last_fetched_at"]?.int64.map { Date(unix: $0) }
         )
     }
 

@@ -34,3 +34,61 @@ extension View {
             )
     }
 }
+
+// MARK: - Small shared pieces
+
+struct SectionLabel: View {
+    let text: String
+    init(_ text: String) { self.text = text }
+
+    var body: some View {
+        Text(text.uppercased())
+            .font(.system(size: 11, weight: .semibold, design: .monospaced))
+            .foregroundColor(.bkBorder)
+            .tracking(2)
+    }
+}
+
+struct TagBadge: View {
+    let text: String
+    init(_ text: String) { self.text = text }
+
+    var body: some View {
+        Text(text)
+            .font(.system(size: 9, weight: .bold))
+            .foregroundColor(.bkSecondary)
+            .padding(.horizontal, 4).padding(.vertical, 1)
+            .overlay(RoundedRectangle(cornerRadius: 3).stroke(Color.bkBorder))
+    }
+}
+
+// "Checked 5 minutes ago" plus a refresh button, shared by the live data screens.
+struct SyncStatusView: View {
+    @EnvironmentObject var appState: AppState
+
+    var body: some View {
+        HStack(spacing: 8) {
+            if appState.isFetchingReleases {
+                ProgressView().controlSize(.small)
+                Text("Checking…").font(.caption).foregroundColor(.bkSecondary)
+            } else if let date = appState.lastSyncDate {
+                Text("Checked \(date.formatted(.relative(presentation: .named)))")
+                    .font(.caption).foregroundColor(.bkSecondary)
+            } else {
+                Text("Not checked yet").font(.caption).foregroundColor(.bkSecondary)
+            }
+            Button {
+                appState.refreshAll()
+            } label: {
+                Image(systemName: "arrow.clockwise")
+            }
+            .buttonStyle(.borderless)
+            .disabled(appState.isFetchingReleases)
+            .help("Refresh all repositories (⌘R)")
+        }
+    }
+}
+
+func hostName(forLink link: String) -> String {
+    link.contains("gitlab.com") ? "GitLab" : "GitHub"
+}

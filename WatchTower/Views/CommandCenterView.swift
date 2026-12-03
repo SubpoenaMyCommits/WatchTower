@@ -8,6 +8,15 @@ struct CommandCenterView: View {
             VStack(alignment: .leading, spacing: 24) {
                 header
 
+                if let err = appState.fetchError {
+                    Text(err)
+                        .font(.caption).foregroundColor(.red)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(12)
+                        .blackoutCard()
+                }
+
                 LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible()), GridItem(.flexible())], spacing: 16) {
                     statCard("Total Records", value: "\(appState.records.count)", icon: "doc.text")
                     statCard("Open",          value: "\(openCount)",              icon: "circle")
@@ -17,6 +26,10 @@ struct CommandCenterView: View {
                     statCard("Releases",      value: "\(appState.releases.count)",     icon: "antenna.radiowaves.left.and.right")
                 }
 
+                latestReleases
+
+                recentCommits
+
                 gatesRow
 
                 recentActivity
@@ -24,24 +37,114 @@ struct CommandCenterView: View {
             .padding(24)
         }
         .background(Color.bkBackground)
-        .navigationTitle("Command Center — \(appState.workspace.displayName)")
+        .navigationTitle("Command Center: \(appState.workspace.displayName)")
     }
 
     // MARK: - Sections
 
     private var header: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text("NOTORYX WATCHTOWER")
-                .font(.system(size: 11, weight: .semibold, design: .monospaced))
-                .foregroundColor(.bkBorder)
-                .tracking(2)
-            Text("Command Center")
-                .font(.largeTitle.weight(.bold))
-                .foregroundColor(.bkPrimary)
-            Text(appState.workspace.displayName)
-                .font(.subheadline)
-                .foregroundColor(.bkSecondary)
+        HStack(alignment: .bottom) {
+            VStack(alignment: .leading, spacing: 4) {
+                Text("NOTORYX WATCHTOWER")
+                    .font(.system(size: 11, weight: .semibold, design: .monospaced))
+                    .foregroundColor(.bkBorder)
+                    .tracking(2)
+                Text("Command Center")
+                    .font(.largeTitle.weight(.bold))
+                    .foregroundColor(.bkPrimary)
+                Text(appState.workspace.displayName)
+                    .font(.subheadline)
+                    .foregroundColor(.bkSecondary)
+            }
+            Spacer()
+            SyncStatusView()
         }
+    }
+
+    private var latestReleases: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            SectionLabel("Latest releases")
+
+            VStack(spacing: 0) {
+                if appState.releases.isEmpty {
+                    Text(appState.repositories.isEmpty
+                         ? "Add repositories in Repository Registry and their newest releases show up here."
+                         : "No releases found yet. Press ⌘R to check.")
+                        .font(.caption)
+                        .foregroundColor(.bkSecondary)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(16)
+                } else {
+                    let latest = Array(appState.releases.prefix(10))
+                    ForEach(latest) { rel in
+                        HStack(spacing: 8) {
+                            Text(rel.tagName)
+                                .font(.system(size: 12, weight: .semibold, design: .monospaced))
+                                .foregroundColor(.bkPrimary)
+                                .lineLimit(1)
+                            if rel.isPrerelease { TagBadge("pre") }
+                            if isFresh(rel) { TagBadge("new") }
+                            Text(rel.repoFullName)
+                                .font(.caption)
+                                .foregroundColor(.bkSecondary)
+                                .lineLimit(1)
+                            Spacer()
+                            Text(rel.age).font(.caption2).foregroundColor(.bkSecondary)
+                            if let url = URL(string: rel.htmlURL), !rel.htmlURL.isEmpty {
+                                Link(destination: url) {
+                                    Image(systemName: "arrow.up.right.square")
+                                }
+                                .foregroundColor(.bkSecondary)
+                                .help("Open release page")
+                            }
+                        }
+                        .padding(.horizontal, 16).padding(.vertical, 8)
+                        if rel.id != latest.last?.id {
+                            Divider().background(Color.bkBorder)
+                        }
+                    }
+                }
+            }
+            .blackoutCard()
+        }
+    }
+
+    @ViewBuilder
+    private var recentCommits: some View {
+        if !appState.commits.isEmpty {
+            VStack(alignment: .leading, spacing: 8) {
+                SectionLabel("Recent commits")
+
+                VStack(spacing: 0) {
+                    let latest = Array(appState.commits.prefix(6))
+                    ForEach(latest) { commit in
+                        HStack(spacing: 8) {
+                            Text(commit.shortSHA)
+                                .font(.system(size: 11, design: .monospaced))
+                                .foregroundColor(.bkSecondary)
+                            Text(commit.title)
+                                .font(.system(size: 12))
+                                .foregroundColor(.bkPrimary)
+                                .lineLimit(1)
+                            Spacer()
+                            Text(commit.repoFullName)
+                                .font(.caption2).foregroundColor(.bkSecondary).lineLimit(1)
+                        }
+                        .padding(.horizontal, 16).padding(.vertical, 8)
+                        if commit.id != latest.last?.id {
+                            Divider().background(Color.bkBorder)
+                        }
+                    }
+                }
+                .blackoutCard()
+            }
+        }
+    }
+
+    // Published within the last two days.
+    private func isFresh(_ release: AppRelease) -> Bool {
+        guard let date = release.publishedDate else { return false }
+        return Date().timeIntervalSince(date) < 2 * 24 * 60 * 60
     }
 
     private var gatesRow: some View {

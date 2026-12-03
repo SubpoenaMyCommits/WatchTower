@@ -12,7 +12,7 @@ struct AuditEntry: Identifiable, Hashable, Sendable {
     var summary: String {
         switch action {
         case .created:
-            return "Record created"
+            return "Record created: \(newValue ?? "")"
         case .statusChanged:
             return "Status: \(oldValue ?? "?") → \(newValue ?? "?")"
         case .evidenceAdded:
@@ -41,6 +41,10 @@ struct AuditEntry: Identifiable, Hashable, Sendable {
             return "Gate \(newValue ?? "") updated"
         case .exported:
             return "Data exported: \(newValue ?? "")"
+        case .deleted:
+            return "Record deleted: \(oldValue ?? "")"
+        case .newRelease:
+            return "New release: \(newValue ?? "")"
         }
     }
 }
@@ -61,4 +65,6 @@ enum AuditAction: String, Codable {
     case releaseFetched    = "release_fetched"
     case gateUpdated       = "gate_updated"
     case exported          = "exported"
+    case deleted           = "deleted"
+    case newRelease        = "new_release"
 }

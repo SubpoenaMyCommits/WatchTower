@@ -49,7 +49,26 @@ final class Database {
         defer { sqlite3_finalize(stmt) }
         bind(stmt: stmt!, bindings: bindings)
         let rc = sqlite3_step(stmt)
+        if rc != SQLITE_OK && rc != SQLITE_DONE && rc != SQLITE_ROW {
+            print("[DB] Step error for '\(sql)': \(errorMessage)")
+        }
         return rc == SQLITE_OK || rc == SQLITE_DONE
+    }
+
+    // MARK: - Execute a script of several statements
+
+    // exec() prepares only the first statement of a string; schema scripts must go through here.
+    @discardableResult
+    func execScript(_ sql: String) -> Bool {
+        var err: UnsafeMutablePointer<CChar>?
+        let rc = sqlite3_exec(db, sql, nil, nil, &err)
+        if rc != SQLITE_OK {
+            let message = err.map { String(cString: $0) } ?? errorMessage
+            print("[DB] Script error: \(message)")
+            sqlite3_free(err)
+            return false
+        }
+        return true
     }
 
     // MARK: - Insert (returns last row id)

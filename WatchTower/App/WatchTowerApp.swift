@@ -1,5 +1,12 @@
 import SwiftUI
 
+extension Notification.Name {
+    static let wtNewItem      = Notification.Name("watchtower.newItem")
+    static let wtSaveRecord   = Notification.Name("watchtower.saveRecord")
+    static let wtDeleteRecord = Notification.Name("watchtower.deleteRecord")
+    static let wtFocusSearch  = Notification.Name("watchtower.focusSearch")
+}
+
 @main
 struct WatchTowerApp: App {
     @StateObject private var appState = AppState()
@@ -13,10 +20,15 @@ struct WatchTowerApp: App {
         }
         .windowStyle(.titleBar)
         .commands {
-            CommandGroup(after: .newItem) {
-                Divider()
-                Button("New Record") {}
+            CommandGroup(replacing: .newItem) {
+                Button("New Item") { post(.wtNewItem) }
                     .keyboardShortcut("n", modifiers: .command)
+            }
+            CommandGroup(replacing: .saveItem) {
+                Button("Save Record") { post(.wtSaveRecord) }
+                    .keyboardShortcut("s", modifiers: .command)
+                Button("Delete Record…") { deleteCommand() }
+                    .keyboardShortcut(.delete, modifiers: .command)
                 Divider()
                 Button("Export Records (JSON)…") {
                     appState.exportRecordsToFile()
@@ -27,6 +39,35 @@ struct WatchTowerApp: App {
                 }
                 .keyboardShortcut("b", modifiers: [.command, .shift])
             }
+            CommandGroup(after: .pasteboard) {
+                Divider()
+                Button("Find") { post(.wtFocusSearch) }
+                    .keyboardShortcut("f", modifiers: .command)
+            }
+            CommandMenu("Repositories") {
+                Button("Refresh All") { appState.refreshAll() }
+                    .keyboardShortcut("r", modifiers: .command)
+                    .disabled(appState.isFetchingReleases)
+            }
+        }
+
+        Settings {
+            SettingsView()
+                .environmentObject(appState)
+                .preferredColorScheme(.dark)
+        }
+    }
+
+    private func post(_ name: Notification.Name) {
+        NotificationCenter.default.post(name: name, object: nil)
+    }
+
+    // ⌘⌫ keeps its usual meaning while typing: delete to the start of the line.
+    private func deleteCommand() {
+        if let textView = NSApp.keyWindow?.firstResponder as? NSTextView {
+            textView.deleteToBeginningOfLine(nil)
+        } else {
+            post(.wtDeleteRecord)
         }
     }
 }

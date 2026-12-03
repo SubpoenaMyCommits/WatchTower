@@ -15,7 +15,7 @@ struct ContentView: View {
                 .background(Color.bkBackground)
         }
         .background(Color.bkBackground)
-        .onAppear { appState.loadAll() }
+        .onAppear { appState.start() }
     }
 
     // MARK: - Sidebar

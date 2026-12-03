@@ -33,6 +33,31 @@ actor GitHubService {
         }
     }
 
+    // MARK: - Fetch recent commits on the default branch (read-only, unauthenticated)
+
+    func fetchCommits(owner: String, repo: String, perPage: Int = 20) async throws -> [GitHubCommit] {
+        let url = URL(string: "https://api.github.com/repos/\(owner)/\(repo)/commits?per_page=\(perPage)")!
+        let (data, response) = try await session.data(from: url)
+
+        guard let http = response as? HTTPURLResponse else {
+            throw GitHubError.badResponse
+        }
+
+        switch http.statusCode {
+        case 200:
+            return try JSONDecoder().decode([GitHubCommit].self, from: data)
+        case 409:
+            return []   // empty repository
+        case 403, 429:
+            throw GitHubError.rateLimited
+        case 404:
+            throw GitHubError.notFound(owner: owner, repo: repo)
+        default:
+            let msg = (try? JSONDecoder().decode(GitHubErrorResponse.self, from: data))?.message ?? "HTTP \(http.statusCode)"
+            throw GitHubError.apiError(msg)
+        }
+    }
+
     // MARK: - Verify repo is accessible (HEAD request)
 
     func checkRepository(owner: String, repo: String) async -> RepositoryCheckResult {
@@ -73,6 +98,28 @@ struct GitHubRelease: Decodable {
         case publishedAt = "published_at"
         case htmlUrl    = "html_url"
         case prerelease
+    }
+}
+
+struct GitHubCommit: Decodable {
+    let sha: String
+    let htmlUrl: String
+    let commit: Detail
+
+    struct Detail: Decodable {
+        let message: String
+        let author: Author?
+    }
+
+    struct Author: Decodable {
+        let name: String?
+        let date: String?
+    }
+
+    enum CodingKeys: String, CodingKey {
+        case sha
+        case htmlUrl = "html_url"
+        case commit
     }
 }
 

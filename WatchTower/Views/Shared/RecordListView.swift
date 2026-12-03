@@ -6,8 +6,9 @@ struct RecordListView: View {
     @EnvironmentObject var appState: AppState
     let module: Module
 
-    @State private var selectedRecord: Record?
+    @State private var selectedID: Int64?
     @State private var showingNew = false
+    @State private var pendingDelete: Record?
     @State private var searchText = ""
     @State private var statusFilter: RecordStatus? = nil
 
@@ -15,7 +16,16 @@ struct RecordListView: View {
         appState.records
             .filter { $0.module == module }
             .filter { statusFilter == nil || $0.status == statusFilter }
-            .filter { searchText.isEmpty || $0.title.localizedCaseInsensitiveContains(searchText) }
+            .filter {
+                searchText.isEmpty ||
+                $0.title.localizedCaseInsensitiveContains(searchText) ||
+                $0.body.localizedCaseInsensitiveContains(searchText)
+            }
+    }
+
+    private var selectedRecord: Record? {
+        guard let selectedID else { return nil }
+        return appState.records.first { $0.id == selectedID && $0.module == module }
     }
 
     var body: some View {
@@ -23,25 +33,50 @@ struct RecordListView: View {
             listPanel
                 .frame(minWidth: 260, maxWidth: 360)
             if let record = selectedRecord {
-                RecordDetailView(record: record) { updated in
-                    try appState.updateRecord(updated)
-                    selectedRecord = updated
-                }
+                RecordDetailView(
+                    record: record,
+                    onSave: { try appState.updateRecord($0) },
+                    onDelete: { pendingDelete = record }
+                )
+                .id(record.id)
             } else {
                 emptyDetail
             }
         }
         .background(Color.bkBackground)
         .sheet(isPresented: $showingNew) {
-            NewRecordSheet(module: module) { r in
-                selectedRecord = try appState.createRecord(r)
+            NewRecordSheet(module: module, workspace: appState.workspace) { r in
+                selectedID = try appState.createRecord(r).id
             }
+        }
+        .confirmationDialog(
+            "Delete \"\(pendingDelete?.title ?? "")\"?",
+            isPresented: Binding(
+                get: { pendingDelete != nil },
+                set: { if !$0 { pendingDelete = nil } }
+            ),
+            presenting: pendingDelete
+        ) { record in
+            Button("Delete", role: .destructive) {
+                if selectedID == record.id { selectedID = nil }
+                appState.deleteRecord(record)
+            }
+            Button("Cancel", role: .cancel) {}
+        } message: { _ in
+            Text("This cannot be undone.")
+        }
+        .onReceive(NotificationCenter.default.publisher(for: .wtNewItem)) { _ in
+            showingNew = true
+        }
+        .onReceive(NotificationCenter.default.publisher(for: .wtDeleteRecord)) { _ in
+            pendingDelete = selectedRecord
         }
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
                 Button { showingNew = true } label: {
                     Label("New", systemImage: "plus")
                 }
+                .help("New record (⌘N)")
             }
         }
     }
@@ -70,13 +105,40 @@ struct RecordListView: View {
 
             Divider().background(Color.bkBorder)
 
-            List(filtered, id: \.id, selection: $selectedRecord) { record in
-                RecordRowView(record: record)
-                    .tag(record)
+            if filtered.isEmpty {
+                Spacer()
+                VStack(spacing: 8) {
+                    Text(searchText.isEmpty && statusFilter == nil ? "No records yet." : "No records match.")
+                        .font(.caption).foregroundColor(.bkSecondary)
+                    if searchText.isEmpty && statusFilter == nil {
+                        Button("New Record") { showingNew = true }
+                    }
+                }
+                Spacer()
+            } else {
+                List(filtered, selection: $selectedID) { record in
+                    RecordRowView(record: record)
+                        .contextMenu {
+                            Menu("Set Status") {
+                                ForEach(RecordStatus.allCases) { status in
+                                    Button(status.label) { setStatus(status, for: record) }
+                                        .disabled(record.status == status)
+                                }
+                            }
+                            Divider()
+                            Button("Delete…", role: .destructive) { pendingDelete = record }
+                        }
+                }
+                .listStyle(.plain)
+                .background(Color.bkBackground)
             }
-            .listStyle(.plain)
-            .background(Color.bkBackground)
         }
+    }
+
+    private func setStatus(_ status: RecordStatus, for record: Record) {
+        var updated = record
+        updated.status = status
+        try? appState.updateRecord(updated)
     }
 
     private var emptyDetail: some View {
@@ -144,8 +206,12 @@ struct RecordRowView: View {
 // MARK: - Detail
 
 struct RecordDetailView: View {
-    @State var record: Record
+    let record: Record
     let onSave: (Record) throws -> Void
+    let onDelete: () -> Void
+
+    // The saved values the fields are compared against.
+    @State private var baseline: Record?
 
     @State private var editTitle = ""
     @State private var editBody = ""
@@ -156,7 +222,11 @@ struct RecordDetailView: View {
     @State private var editVersionTag = ""
     @State private var editVerified = false
     @State private var saveError: String?
-    @State private var isDirty = false
+
+    private var isDirty: Bool {
+        guard let baseline else { return false }
+        return !fieldsMatch(baseline)
+    }
 
     var body: some View {
         ScrollView {
@@ -168,7 +238,6 @@ struct RecordDetailView: View {
                         .textFieldStyle(.plain)
                         .font(.title3.weight(.semibold))
                         .foregroundColor(.bkPrimary)
-                        .onChange(of: editTitle) { _ in isDirty = true }
                 }
 
                 // Status + Priority row
@@ -179,7 +248,6 @@ struct RecordDetailView: View {
                             ForEach(RecordStatus.allCases) { s in Text(s.label).tag(s) }
                         }
                         .labelsHidden()
-                        .onChange(of: editStatus) { _ in isDirty = true }
                     }
                     VStack(alignment: .leading, spacing: 4) {
                         Label("Priority", systemImage: "exclamationmark").font(.caption).foregroundColor(.bkSecondary)
@@ -189,7 +257,6 @@ struct RecordDetailView: View {
                             Text("Critical").tag(2)
                         }
                         .labelsHidden()
-                        .onChange(of: editPriority) { _ in isDirty = true }
                     }
                 }
 
@@ -200,9 +267,10 @@ struct RecordDetailView: View {
                         .font(.system(size: 13))
                         .foregroundColor(.bkPrimary)
                         .frame(minHeight: 100)
+                        .scrollContentBackground(.hidden)
+                        .padding(4)
                         .background(Color.bkSurface)
                         .cornerRadius(6)
-                        .onChange(of: editBody) { _ in isDirty = true }
                 }
 
                 // Evidence URL
@@ -213,7 +281,6 @@ struct RecordDetailView: View {
                         .textFieldStyle(.plain)
                         .font(.system(size: 12))
                         .foregroundColor(.bkPrimary)
-                        .onChange(of: editEvidenceURL) { _ in isDirty = true }
                 }
 
                 // Review note
@@ -223,7 +290,6 @@ struct RecordDetailView: View {
                         .textFieldStyle(.plain)
                         .font(.system(size: 12))
                         .foregroundColor(.bkPrimary)
-                        .onChange(of: editReviewNote) { _ in isDirty = true }
                 }
 
                 // Version tag
@@ -233,7 +299,6 @@ struct RecordDetailView: View {
                         .textFieldStyle(.plain)
                         .font(.system(size: 12))
                         .foregroundColor(.bkPrimary)
-                        .onChange(of: editVersionTag) { _ in isDirty = true }
                 }
 
                 // Verified toggle
@@ -242,7 +307,6 @@ struct RecordDetailView: View {
                         .font(.system(size: 13))
                         .foregroundColor(.bkPrimary)
                 }
-                .onChange(of: editVerified) { _ in isDirty = true }
 
                 // Error + Save
                 if let err = saveError {
@@ -256,13 +320,18 @@ struct RecordDetailView: View {
                 }
 
                 HStack {
+                    Button(role: .destructive) { onDelete() } label: {
+                        Label("Delete", systemImage: "trash")
+                    }
+                    .help("Delete record (⌘⌫)")
                     Spacer()
-                    Button("Revert") { populateFields() }
+                    Button("Revert") { populateFields(from: baseline ?? record) }
                         .foregroundColor(.bkSecondary)
                         .disabled(!isDirty)
                     Button("Save") { save() }
                         .disabled(!isDirty)
                         .buttonStyle(.borderedProminent)
+                        .help("Save record (⌘S)")
                 }
 
                 // Metadata
@@ -275,7 +344,25 @@ struct RecordDetailView: View {
             .padding(20)
         }
         .background(Color.bkBackground)
-        .onAppear { populateFields() }
+        .onAppear { populateFields(from: record) }
+        .onChange(of: record) { newRecord in
+            // Take changes made elsewhere unless there are unsaved edits here.
+            if !isDirty { populateFields(from: newRecord) }
+        }
+        .onReceive(NotificationCenter.default.publisher(for: .wtSaveRecord)) { _ in
+            if isDirty { save() }
+        }
+    }
+
+    private func fieldsMatch(_ r: Record) -> Bool {
+        editTitle == r.title &&
+        editBody == r.body &&
+        editStatus == r.status &&
+        editPriority == r.priority &&
+        editEvidenceURL == (r.evidenceURL ?? "") &&
+        editReviewNote == (r.reviewNote ?? "") &&
+        editVersionTag == (r.versionTag ?? "") &&
+        editVerified == r.isVerified
     }
 
     private func save() {
@@ -289,28 +376,32 @@ struct RecordDetailView: View {
         updated.versionTag  = editVersionTag.isEmpty ? nil : editVersionTag
         updated.isVerified  = editVerified
 
+        guard !updated.title.isEmpty else {
+            saveError = "A title is required."
+            return
+        }
+
         do {
             try onSave(updated)
-            record = updated
             saveError = nil
-            isDirty = false
+            populateFields(from: updated)
         } catch {
             // Draft preserved in fields — the error is shown and nothing is lost
             saveError = error.localizedDescription
         }
     }
 
-    private func populateFields() {
-        editTitle       = record.title
-        editBody        = record.body
-        editStatus      = record.status
-        editPriority    = record.priority
-        editEvidenceURL = record.evidenceURL ?? ""
-        editReviewNote  = record.reviewNote ?? ""
-        editVersionTag  = record.versionTag ?? ""
-        editVerified    = record.isVerified
+    private func populateFields(from r: Record) {
+        editTitle       = r.title
+        editBody        = r.body
+        editStatus      = r.status
+        editPriority    = r.priority
+        editEvidenceURL = r.evidenceURL ?? ""
+        editReviewNote  = r.reviewNote ?? ""
+        editVersionTag  = r.versionTag ?? ""
+        editVerified    = r.isVerified
         saveError       = nil
-        isDirty         = false
+        baseline        = r
     }
 
     private func metaField(_ label: String, _ value: String) -> some View {
@@ -325,16 +416,17 @@ struct RecordDetailView: View {
 
 struct NewRecordSheet: View {
     let module: Module
+    let workspace: Workspace
     let onCreate: (Record) throws -> Void
 
     @Environment(\.dismiss) private var dismiss
-    @EnvironmentObject var appState: AppState
 
     @State private var title = ""
-    @State private var body_ = ""
+    @State private var notes = ""
     @State private var status: RecordStatus = .open
     @State private var priority = 0
     @State private var error: String?
+    @FocusState private var titleFocused: Bool
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
@@ -342,15 +434,24 @@ struct NewRecordSheet: View {
                 .font(.headline)
                 .foregroundColor(.bkPrimary)
 
-            TextField("Title", text: $title)
-                .textFieldStyle(.plain)
-                .foregroundColor(.bkPrimary)
+            VStack(alignment: .leading, spacing: 4) {
+                Text("Title").font(.caption).foregroundColor(.bkSecondary)
+                TextField("What is this about?", text: $title)
+                    .textFieldStyle(.roundedBorder)
+                    .focused($titleFocused)
+            }
 
-            TextEditor(text: $body_)
-                .frame(height: 80)
-                .background(Color.bkSurface)
-                .cornerRadius(6)
-                .foregroundColor(.bkPrimary)
+            VStack(alignment: .leading, spacing: 4) {
+                Text("Notes").font(.caption).foregroundColor(.bkSecondary)
+                TextEditor(text: $notes)
+                    .font(.system(size: 13))
+                    .foregroundColor(.bkPrimary)
+                    .frame(height: 100)
+                    .scrollContentBackground(.hidden)
+                    .padding(4)
+                    .background(Color.bkBackground)
+                    .cornerRadius(6)
+            }
 
             HStack {
                 Picker("Status", selection: $status) {
@@ -370,24 +471,28 @@ struct NewRecordSheet: View {
             HStack {
                 Spacer()
                 Button("Cancel") { dismiss() }
+                    .keyboardShortcut(.cancelAction)
                 Button("Create") { create() }
                     .disabled(title.trimmingCharacters(in: .whitespaces).isEmpty)
                     .buttonStyle(.borderedProminent)
+                    .keyboardShortcut(.defaultAction)
             }
         }
         .padding(24)
-        .frame(minWidth: 400)
+        .frame(minWidth: 440)
         .background(Color.bkSurface)
         .preferredColorScheme(.dark)
+        .onAppear { titleFocused = true }
     }
 
     private func create() {
-        let r = Record.empty(module: module, workspace: appState.workspace)
-        var r2 = r
-        r2.title    = title.trimmingCharacters(in: .whitespaces)
-        // Note: Record.body is the stored body field; use a local approach
+        var record = Record.empty(module: module, workspace: workspace)
+        record.title    = title.trimmingCharacters(in: .whitespaces)
+        record.body     = notes
+        record.status   = status
+        record.priority = priority
         do {
-            _ = try onCreate(r2)
+            try onCreate(record)
             dismiss()
         } catch {
             self.error = error.localizedDescription
@@ -399,6 +504,7 @@ struct NewRecordSheet: View {
 
 struct SearchBar: View {
     @Binding var text: String
+    @FocusState private var focused: Bool
 
     var body: some View {
         HStack {
@@ -407,6 +513,7 @@ struct SearchBar: View {
             TextField("Search…", text: $text)
                 .textFieldStyle(.plain)
                 .foregroundColor(.bkPrimary)
+                .focused($focused)
             if !text.isEmpty {
                 Button { text = "" } label: {
                     Image(systemName: "xmark.circle.fill")
@@ -418,5 +525,8 @@ struct SearchBar: View {
         .padding(6)
         .background(Color.bkSurface)
         .cornerRadius(6)
+        .onReceive(NotificationCenter.default.publisher(for: .wtFocusSearch)) { _ in
+            focused = true
+        }
     }
 }

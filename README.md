@@ -1,8 +1,26 @@
 # NOTORYX WATCHTOWER
 
-Native macOS release-operations dashboard for NOTORYX and GhostWave.
+Native macOS release operations dashboard for NOTORYX.
 
-Tracks builds, protocol gates, repositories, evidence, and release readiness across MeshCore and Meshtastic workspaces — all stored locally in SQLite.
+Tracks releases, commits, protocol gates, repositories, evidence, and release readiness across MeshCore and Meshtastic workspaces. Everything is stored locally in SQLite.
+
+## Live data
+
+- Add GitHub or GitLab repositories in Repository Registry (paste a link or type the names).
+- Releases and recent commits are fetched on launch, then on a timer (30 minutes by default).
+- A macOS notification appears when a repository publishes a new release.
+- Public projects need no sign in. For private GitLab projects, add a read_api token in Settings. It is kept in the macOS Keychain and sent only to gitlab.com.
+
+## Keyboard shortcuts
+
+| Keys | Action |
+|---|---|
+| ⌘N | New record (new repository in Repository Registry) |
+| ⌘S | Save the open record |
+| ⌘⌫ | Delete the selected record |
+| ⌘F | Jump to the search box |
+| ⌘R | Refresh all repositories |
+| ⌘, | Settings |
 
 ## Requirements
 
