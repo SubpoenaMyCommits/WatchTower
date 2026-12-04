@@ -24,7 +24,9 @@ struct WatchTowerApp: App {
                 Button("New Item") { post(.wtNewItem) }
                     .keyboardShortcut("n", modifiers: .command)
             }
-            CommandGroup(replacing: .saveItem) {
+            // After, not replacing: the standard group holds Close (⌘W).
+            CommandGroup(after: .saveItem) {
+                Divider()
                 Button("Save Record") { post(.wtSaveRecord) }
                     .keyboardShortcut("s", modifiers: .command)
                 Button("Delete Record…") { deleteCommand() }

@@ -3,6 +3,7 @@ import SwiftUI
 struct CommitIntelligenceView: View {
     @EnvironmentObject var appState: AppState
     @State private var mode: Mode = .live
+    @State private var noteToSelect: Int64?
 
     enum Mode: String, CaseIterable, Identifiable {
         case live  = "Live Commits"
@@ -27,8 +28,13 @@ struct CommitIntelligenceView: View {
             .overlay(Rectangle().frame(height: 1).foregroundColor(.bkBorder), alignment: .bottom)
 
             switch mode {
-            case .live:  LiveCommitsView { mode = .notes }
-            case .notes: RecordListView(module: .commitIntelligence)
+            case .live:
+                LiveCommitsView { noteID in
+                    noteToSelect = noteID
+                    mode = .notes
+                }
+            case .notes:
+                RecordListView(module: .commitIntelligence, selecting: noteToSelect)
             }
         }
         .navigationTitle("Commit Intelligence")
@@ -37,7 +43,7 @@ struct CommitIntelligenceView: View {
 
 private struct LiveCommitsView: View {
     @EnvironmentObject var appState: AppState
-    let onNoteCreated: () -> Void
+    let onNoteCreated: (Int64) -> Void
 
     @State private var selectedID: Int64?
     @State private var searchText = ""
@@ -206,9 +212,9 @@ private struct LiveCommitsView: View {
         record.body = "\(commit.repoFullName) \(commit.shortSHA)\n\n\(commit.message)"
         record.evidenceURL = commit.htmlURL.isEmpty ? nil : commit.htmlURL
         do {
-            _ = try appState.createRecord(record)
+            let created = try appState.createRecord(record)
             noteError = nil
-            onNoteCreated()
+            onNoteCreated(created.id)
         } catch {
             noteError = error.localizedDescription
         }

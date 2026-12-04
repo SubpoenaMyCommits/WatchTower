@@ -9,6 +9,12 @@ struct RecordListView: View {
     @State private var selectedID: Int64?
     @State private var showingNew = false
     @State private var pendingDelete: Record?
+
+    init(module: Module, selecting recordID: Int64? = nil) {
+        self.module = module
+        _selectedID = State(initialValue: recordID)
+    }
+
     @State private var searchText = ""
     @State private var statusFilter: RecordStatus? = nil
 
@@ -328,10 +334,15 @@ struct RecordDetailView: View {
                     Button("Revert") { populateFields(from: baseline ?? record) }
                         .foregroundColor(.bkSecondary)
                         .disabled(!isDirty)
-                    Button("Save") { save() }
-                        .disabled(!isDirty)
-                        .buttonStyle(.borderedProminent)
-                        .help("Save record (⌘S)")
+                    // A disabled prominent button still looks active, so it is only prominent when there is something to save.
+                    if isDirty {
+                        Button("Save") { save() }
+                            .buttonStyle(.borderedProminent)
+                            .help("Save record (⌘S)")
+                    } else {
+                        Button("Save") {}
+                            .disabled(true)
+                    }
                 }
 
                 // Metadata
